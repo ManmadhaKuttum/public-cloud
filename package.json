@@ -1,0 +1,17 @@
+{
+  "name": "product-catalogue",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@google-cloud/logging": "^11.1.0",
+    "@google-cloud/storage": "^7.11.0",
+    "@neondatabase/serverless": "^0.9.4",
+    "busboy": "^1.6.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "uuid": "^10.0.0"
+  }
+}

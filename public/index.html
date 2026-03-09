@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manmadha Products</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#f5f5f5;color:#111}
+    header{background:#fff;border-bottom:1px solid #e5e5e5;padding:0 24px;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+    header h1{font-size:15px;font-weight:600}
+    header span{font-size:11px;color:#888;background:#f5f5f5;padding:3px 10px;border-radius:20px;border:1px solid #e5e5e5}
+    .wrap{max-width:900px;margin:0 auto;padding:24px 20px}
+    .card{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:22px;margin-bottom:24px}
+    .card-title{font-size:14px;font-weight:600;margin-bottom:16px}
+    .field{margin-bottom:13px}
+    label{display:block;font-size:12px;font-weight:500;color:#555;margin-bottom:5px}
+    input,textarea,select{width:100%;padding:8px 11px;border:1px solid #ddd;border-radius:7px;font:14px 'Inter',sans-serif;color:#111;background:#fafafa;outline:none;transition:border-color .15s}
+    input:focus,textarea:focus,select:focus{border-color:#2563eb;background:#fff}
+    input.err,textarea.err,select.err{border-color:#ef4444}
+    .err-msg{font-size:11px;color:#ef4444;margin-top:3px;display:none}
+    .err-msg.show{display:block}
+    textarea{resize:vertical;min-height:80px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .upload{border:1.5px dashed #ddd;border-radius:7px;padding:18px;text-align:center;cursor:pointer;background:#fafafa;position:relative;transition:border-color .15s,background .15s}
+    .upload:hover,.upload.over{border-color:#2563eb;background:#eff6ff}
+    .upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .upload p{font-size:12px;color:#888;pointer-events:none}
+    .upload p b{color:#2563eb}
+    #img-preview{display:none;width:100%;max-height:130px;object-fit:cover;border-radius:5px;margin-top:8px}
+    .btn{width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:7px;font:500 14px 'Inter',sans-serif;cursor:pointer;margin-top:4px;transition:background .15s}
+    .btn:hover:not(:disabled){background:#1d4ed8}
+    .btn:disabled{background:#93c5fd;cursor:not-allowed}
+    .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+    .sec-head h2{font-size:14px;font-weight:600}
+    #count{font-size:12px;color:#888}
+    #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px}
+    .pcard{background:#fff;border:1px solid #e5e5e5;border-radius:10px;overflow:hidden}
+    .pcard-img{width:100%;height:118px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:26px}
+    .pcard-img img{width:100%;height:100%;object-fit:cover}
+    .pcard-body{padding:11px}
+    .pcard-cat{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#888;font-weight:500}
+    .pcard-name{font-size:13px;font-weight:600;margin:3px 0}
+    .pcard-desc{font-size:11px;color:#666;line-height:1.5}
+    .pcard-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-top:1px solid #f0f0f0}
+    .pcard-price{font-size:14px;font-weight:600}
+    .del{background:none;border:none;font-size:11px;color:#aaa;cursor:pointer;padding:3px 6px;border-radius:5px;font-family:inherit;transition:color .15s,background .15s}
+    .del:hover{color:#ef4444;background:#fef2f2}
+    .empty{text-align:center;padding:48px;color:#bbb;grid-column:1/-1}
+    .empty span{display:block;font-size:30px;margin-bottom:8px}
+    #toast{position:fixed;bottom:20px;right:20px;background:#111;color:#fff;padding:9px 15px;border-radius:7px;font-size:13px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;z-index:100}
+    #toast.show{opacity:1;transform:translateY(0)}
+    #toast.err{background:#ef4444}
+    @media(max-width:500px){.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Manamdha Products</h1>
+  <span>Neon DB · GCS · Cloud Logging</span>
+</header>
+<div class="wrap">
+  <div class="card">
+    <p class="card-title">Add New Product</p>
+    <form id="form" novalidate>
+      <div class="field">
+        <label>Product Name *</label>
+        <input id="f-name" name="name" type="text" placeholder="" />
+        <p class="err-msg" id="e-name"></p>
+      </div>
+      <div class="field">
+        <label>Description *</label>
+        <textarea id="f-description" name="description" placeholder="Brief product description..."></textarea>
+        <p class="err-msg" id="e-description"></p>
+      </div>
+      <div class="field">
+        <label>Product Image</label>
+        <div class="upload" id="zone">
+          <input type="file" id="f-image" name="image" accept="image/*" />
+          <p>🖼️ Drop image or <b>browse</b><br/><small>PNG, JPG, WEBP · max 5 MB</small></p>
+          <img id="img-preview" alt="preview" />
+        </div>
+        <p class="err-msg" id="e-image"></p>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Price ($) *</label>
+          <input id="f-price" name="price" type="number" min="0" step="0.01" placeholder="29.99" />
+          <p class="err-msg" id="e-price"></p>
+        </div>
+        <div class="field">
+          <label>Category *</label>
+          <select id="f-category" name="category">
+            <option value="">Select...</option>
+            <option>Electronics</option><option>Clothing</option><option>Books</option>
+            <option>Home &amp; Kitchen</option><option>Sports</option><option>Other</option>
+          </select>
+          <p class="err-msg" id="e-category"></p>
+        </div>
+      </div>
+      <button type="submit" class="btn" id="sub-btn">+ Add Product</button>
+    </form>
+  </div>
+  <div class="sec-head">
+    <h2>All Products</h2>
+    <span id="count">0 items</span>
+  </div>
+  <div id="grid"></div>
+</div>
+<div id="toast"></div>
+<script>
+  const form=document.getElementById('form'),grid=document.getElementById('grid'),
+        cnt=document.getElementById('count'),toast=document.getElementById('toast'),
+        fileIn=document.getElementById('f-image'),prev=document.getElementById('img-preview'),
+        zone=document.getElementById('zone');
+  let tt;
+  function showToast(msg,err=false){clearTimeout(tt);toast.textContent=msg;toast.className='show'+(err?' err':'');tt=setTimeout(()=>toast.className='',3000);}
+  fileIn.addEventListener('change',()=>{if(fileIn.files[0]){prev.src=URL.createObjectURL(fileIn.files[0]);prev.style.display='block';}});
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over');});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
+  zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);fileIn.files=dt.files;prev.src=URL.createObjectURL(f);prev.style.display='block';}});
+  function clearErrors(){document.querySelectorAll('.err-msg').forEach(el=>{el.textContent='';el.classList.remove('show');});document.querySelectorAll('.err').forEach(el=>el.classList.remove('err'));}
+  function setErr(key,msg){const el=document.getElementById('e-'+key);if(el){el.textContent=msg;el.classList.add('show');}const inp=document.getElementById('f-'+key);if(inp)inp.classList.add('err');}
+  function render(products){
+    cnt.textContent=products.length+' item'+(products.length!==1?'s':'');
+    if(!products.length){grid.innerHTML='<div class="empty"><span>📦</span><p>No products yet.</p></div>';return;}
+    grid.innerHTML=products.map(p=>`<div class="pcard"><div class="pcard-img">${p.image_url?`<img src="${p.image_url}" alt="${p.name}" loading="lazy"/>`:'🛍️'}</div><div class="pcard-body"><p class="pcard-cat">${p.category}</p><p class="pcard-name">${p.name}</p><p class="pcard-desc">${p.description.length>70?p.description.slice(0,70)+'…':p.description}</p></div><div class="pcard-foot"><span class="pcard-price">$${(+p.price).toFixed(2)}</span><button class="del" onclick="del('${p.id}')">✕ Remove</button></div></div>`).join('');
+  }
+  async function load(){const res=await fetch('/api/products');render(await res.json());}
+  async function del(id){await fetch('/api/products/'+id,{method:'DELETE'});showToast('Removed.');load();}
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();clearErrors();
+    const btn=document.getElementById('sub-btn');btn.disabled=true;btn.textContent='Adding…';
+    try{const res=await fetch('/api/products',{method:'POST',body:new FormData(form)});const data=await res.json();
+      if(res.ok){showToast('Product added ✓');form.reset();prev.style.display='none';load();}
+      else{Object.entries(data.errors||{}).forEach(([k,v])=>setErr(k,v));showToast('Fix the errors.',true);}
+    }catch{showToast('Network error.',true);}
+    finally{btn.disabled=false;btn.textContent='+ Add Product';}
+  });
+  load();
+</script>
+</body>
+</html>
